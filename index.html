@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HSE Tool Template by Taner Cetinkaya</title>
+  <meta name="description" content="Starter template for free, single-file HSE governance tools. No login, no backend — data stays on your device.">
+  <meta name="author" content="Taner Cetinkaya">
+  <meta name="theme-color" content="#1c2a36">
+  <!--
+    HSE TOOL TEMPLATE — how to start a new tool
+    1. Copy this file into a new repository as index.html.
+    2. Edit the CONFIG block at the top of the <script> (name, tagline, storage key, fields).
+    3. Replace the "Register" card with the tool's own logic if needed; keep the shell.
+    4. Add the preview tags (og:*) and a 1200x627 preview.png before publishing.
+  -->
+  <style>
+    /* ===== Design tokens: Taner Cetinkaya HSE tools ===== */
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --panel-soft: #f8fafb;
+      --ink: #17212b;
+      --muted: #607080;
+      --line: #d9e0e7;
+      --strong-line: #c3ccd5;
+      --nav: #1c2a36;
+      --nav-ink: #ffffff;
+      --nav-muted: #a9b7c4;
+      --primary: #26384a;
+      --primary-ink: #ffffff;
+      --accent: #157a74;
+      --accent-soft: #e7f3f1;
+      --green: #236b37;  --green-soft: #e8f3eb;
+      --amber: #9a5a00;  --amber-soft: #fff2dc;
+      --red: #b3261e;    --red-soft: #fde7e5;
+      --blue: #245d8f;   --blue-soft: #e8f0f8;
+      --grey: #5f6b76;   --grey-soft: #eef1f4;
+      --focus: 0 0 0 3px rgba(21, 122, 116, .28);
+      --shadow: 0 10px 28px rgba(23, 33, 43, .07);
+      --radius: 10px;
+      --radius-sm: 7px;
+      --font: Arial, Helvetica, sans-serif;
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #10171e;
+      --panel: #18222c;
+      --panel-soft: #1d2833;
+      --ink: #e8edf2;
+      --muted: #9aa8b5;
+      --line: #2a3743;
+      --strong-line: #3a4957;
+      --nav: #0b1117;
+      --nav-muted: #8494a3;
+      --primary: #dbe4ec;
+      --primary-ink: #10171e;
+      --accent: #46b3aa;
+      --accent-soft: #15302e;
+      --green: #6cc58a;  --green-soft: #17301f;
+      --amber: #e6aa55;  --amber-soft: #33270f;
+      --red: #f0857c;    --red-soft: #3a1c1a;
+      --blue: #7fb0e0;   --blue-soft: #172a3d;
+      --grey: #a3afba;   --grey-soft: #222d38;
+      --shadow: 0 10px 28px rgba(0, 0, 0, .35);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #10171e;
+        --panel: #18222c;
+        --panel-soft: #1d2833;
+        --ink: #e8edf2;
+        --muted: #9aa8b5;
+        --line: #2a3743;
+        --strong-line: #3a4957;
+        --nav: #0b1117;
+        --nav-muted: #8494a3;
+        --primary: #dbe4ec;
+        --primary-ink: #10171e;
+        --accent: #46b3aa;
+        --accent-soft: #15302e;
+        --green: #6cc58a;  --green-soft: #17301f;
+        --amber: #e6aa55;  --amber-soft: #33270f;
+        --red: #f0857c;    --red-soft: #3a1c1a;
+        --blue: #7fb0e0;   --blue-soft: #172a3d;
+        --grey: #a3afba;   --grey-soft: #222d38;
+        --shadow: 0 10px 28px rgba(0, 0, 0, .35);
+      }
+    }
+
+    /* ===== Base ===== */
+    * { box-sizing: border-box; }
+    html, body { margin: 0; }
+    body {
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--ink);
+      background: var(--bg);
+      -webkit-text-size-adjust: 100%;
+    }
+    h1, h2, h3 { margin: 0; line-height: 1.2; }
+    h2 { font-size: 18px; font-weight: 800; }
+    h3 { font-size: 14px; font-weight: 800; }
+    p { margin: 0; }
+    a { color: var(--accent); }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    :focus-visible { outline: none; box-shadow: var(--focus); }
+    .muted { color: var(--muted); }
+    .small { font-size: 12px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    /* ===== Top bar ===== */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 16px;
+      background: var(--nav); color: var(--nav-ink);
+    }
+    .brand { min-width: 0; }
+    .brand h1 { font-size: 17px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .brand p { font-size: 12px; color: var(--nav-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .topbar .btn-ghost { color: var(--nav-ink); border-color: rgba(255,255,255,.22); background: transparent; }
+
+    /* ===== Layout ===== */
+    .shell { display: grid; gap: 12px; padding: 12px; max-width: 1320px; margin: 0 auto; }
+    .side, .main { display: grid; gap: 12px; align-content: start; min-width: 0; }
+    @media (min-width: 980px) {
+      .shell { grid-template-columns: 300px minmax(0, 1fr); padding: 16px; gap: 16px; }
+      .side { position: sticky; top: 72px; }
+      .main { gap: 16px; }
+    }
+
+    /* ===== Cards ===== */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      min-width: 0;
+    }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .card-head p { margin-top: 3px; }
+
+    /* ===== Buttons ===== */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 40px; padding: 8px 14px;
+      border: 1px solid var(--line); border-radius: var(--radius-sm);
+      background: var(--panel-soft); color: var(--ink);
+      font-weight: 700; cursor: pointer; text-decoration: none; white-space: nowrap;
+    }
+    .btn:hover { border-color: var(--strong-line); }
+    .btn-primary { background: var(--primary); color: var(--primary-ink); border-color: var(--primary); }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-danger { background: var(--red-soft); color: var(--red); border-color: transparent; }
+    .btn-sm { min-height: 32px; padding: 5px 10px; font-size: 12px; }
+    .btn-block { width: 100%; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .action-grid .span-2 { grid-column: span 2; }
+
+    /* ===== Forms ===== */
+    .form-grid { display: grid; gap: 12px; }
+    @media (min-width: 640px) { .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1180px) { .form-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .field { display: grid; gap: 5px; min-width: 0; }
+    .field.span-all { grid-column: 1 / -1; }
+    .field label { font-size: 12px; font-weight: 700; color: var(--muted); }
+    .field label .req { color: var(--red); }
+    .field input, .field select, .field textarea {
+      width: 100%; min-height: 40px; padding: 8px 11px;
+      border: 1px solid var(--line); border-radius: var(--radius-sm);
+      background: var(--panel); color: var(--ink);
+    }
+    .field textarea { min-height: 76px; resize: vertical; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); box-shadow: var(--focus); outline: none; }
+
+    /* ===== Status chips ===== */
+    .chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+    .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .chip-green { color: var(--green); background: var(--green-soft); }
+    .chip-amber { color: var(--amber); background: var(--amber-soft); }
+    .chip-red   { color: var(--red);   background: var(--red-soft); }
+    .chip-blue  { color: var(--blue);  background: var(--blue-soft); }
+    .chip-grey  { color: var(--grey);  background: var(--grey-soft); }
+
+    /* ===== Metrics ===== */
+    .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .metric { padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--panel-soft); }
+    .metric b { display: block; font-size: 24px; font-weight: 800; line-height: 1.1; }
+    .metric span { font-size: 12px; color: var(--muted); }
+    .metric.is-red b { color: var(--red); }
+    .metric.is-amber b { color: var(--amber); }
+    .metric.is-green b { color: var(--green); }
+    .score { display: grid; gap: 8px; margin-bottom: 12px; }
+    .score-value { font-size: 34px; font-weight: 800; line-height: 1; }
+    .bar { height: 8px; border-radius: 999px; background: var(--grey-soft); overflow: hidden; }
+    .bar > i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: 999px; transition: width .25s; }
+
+    /* ===== Register (items) ===== */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .toolbar .field { flex: 1 1 160px; }
+    .items { display: grid; gap: 10px; }
+    .item {
+      display: grid; gap: 8px;
+      padding: 12px 14px;
+      border: 1px solid var(--line); border-radius: var(--radius-sm);
+      background: var(--panel);
+      box-shadow: inset 4px 0 0 var(--grey);
+    }
+    .item.risk-High   { box-shadow: inset 4px 0 0 var(--red); }
+    .item.risk-Medium { box-shadow: inset 4px 0 0 var(--amber); }
+    .item.risk-Low    { box-shadow: inset 4px 0 0 var(--green); }
+    .item-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .item-title { font-weight: 800; overflow-wrap: anywhere; }
+    .item-meta { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--muted); }
+    .item-meta b { color: var(--ink); font-weight: 700; }
+    .item-note { font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .item-actions { display: flex; gap: 6px; }
+    .empty {
+      padding: 28px 16px; text-align: center; color: var(--muted);
+      border: 1px dashed var(--strong-line); border-radius: var(--radius-sm); background: var(--panel-soft);
+    }
+
+    /* ===== Notices, credit, footer ===== */
+    .notice { padding: 10px 12px; border-radius: var(--radius-sm); font-size: 13px; }
+    .notice-amber { background: var(--amber-soft); color: var(--amber); }
+    .notice-blue { background: var(--blue-soft); color: var(--blue); }
+    .hidden { display: none !important; }
+    .credit { display: grid; gap: 3px; font-size: 12px; }
+    .credit strong { font-size: 13px; }
+    @media (max-width: 979px) { .side .credit { display: none; } } /* footer carries the credit on phones */
+    .save-state { font-size: 12px; color: var(--muted); }
+    .footer { padding: 4px 4px 24px; font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%) translateY(20px);
+      padding: 10px 16px; border-radius: var(--radius-sm);
+      background: var(--nav); color: #fff; font-weight: 700; font-size: 13px;
+      opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ===== Print report ===== */
+    .print-only { display: none; }
+    @media print {
+      @page { margin: 14mm; }
+      :root { color-scheme: light; }
+      body { background: #fff; color: #17212b; font-size: 11pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .topbar, .side, .no-print, .toast, .item-actions, .toolbar { display: none !important; }
+      .shell { display: block; padding: 0; max-width: none; }
+      .card { box-shadow: none; border: 1px solid #c3ccd5; margin-bottom: 10px; }
+      .print-only { display: block; }
+      .details-card { display: none !important; }
+      .print-summary { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; font-size: 10pt; }
+      .print-scope { margin-top: 6px; font-size: 10pt; white-space: pre-wrap; }
+      .item { break-inside: avoid; }
+      .report-head { border-bottom: 3px solid #26384a; padding-bottom: 8px; margin-bottom: 12px; }
+      .report-head h1 { font-size: 20pt; }
+      a { color: #17212b; text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1 id="toolName">HSE Tool</h1>
+      <p id="toolTagline">Tagline</p>
+    </div>
+    <button class="btn btn-sm btn-ghost" id="themeBtn" type="button" aria-label="Change colour mode">Mode: Auto</button>
+  </header>
+
+  <div class="shell">
+    <!-- ===== Side panel: summary, actions, credit ===== -->
+    <aside class="side">
+      <section class="card" aria-labelledby="summaryTitle">
+        <h3 id="summaryTitle">Summary</h3>
+        <div class="score" style="margin-top:10px">
+          <div class="score-value" id="closureRate">0%</div>
+          <div class="bar" aria-hidden="true"><i id="closureBar"></i></div>
+          <span class="small muted">Items closed</span>
+        </div>
+        <div class="metrics">
+          <div class="metric"><b id="mTotal">0</b><span>Total items</span></div>
+          <div class="metric is-amber"><b id="mOpen">0</b><span>Open</span></div>
+          <div class="metric is-red"><b id="mOverdue">0</b><span>Overdue</span></div>
+          <div class="metric is-red"><b id="mHigh">0</b><span>High risk open</span></div>
+        </div>
+      </section>
+
+      <section class="card" aria-label="File actions">
+        <div class="action-grid">
+          <button class="btn btn-primary span-2" id="newBtn" type="button">+ New record</button>
+          <button class="btn" id="exportJsonBtn" type="button">Export JSON</button>
+          <button class="btn" id="importJsonBtn" type="button">Import JSON</button>
+          <button class="btn" id="exportCsvBtn" type="button">Export CSV</button>
+          <button class="btn" id="printBtn" type="button">Print / PDF</button>
+          <button class="btn btn-danger span-2" id="resetBtn" type="button">Clear all data</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json,.json" class="hidden">
+        <p class="save-state" id="saveState" aria-live="polite" style="margin-top:10px">Not saved yet</p>
+      </section>
+
+      <section class="card credit">
+        <strong>Created by Taner Cetinkaya</strong>
+        <a href="https://www.linkedin.com/in/tanercetinkaya" target="_blank" rel="noopener noreferrer">www.linkedin.com/in/tanercetinkaya</a>
+      </section>
+    </aside>
+
+    <!-- ===== Main content ===== -->
+    <main class="main">
+      <div class="notice notice-amber hidden" id="storageWarning">Browser storage is blocked or unavailable. The tool still works, but data will not be saved on this device. Use Export JSON to keep a copy.</div>
+
+      <div class="print-only report-head">
+        <h1 id="printTitle">Report</h1>
+        <p id="printMeta" class="muted"></p>
+        <div class="print-summary" id="printSummary"></div>
+        <p class="print-scope" id="printScope"></p>
+      </div>
+
+      <!-- Record details -->
+      <section class="card details-card" aria-labelledby="detailsTitle">
+        <div class="card-head">
+          <div>
+            <h2 id="detailsTitle">Record details</h2>
+            <p class="small muted">Saved automatically on this device.</p>
+          </div>
+        </div>
+        <div class="form-grid cols-3" id="detailsForm"></div>
+      </section>
+
+      <!-- Register -->
+      <section class="card" aria-labelledby="registerTitle">
+        <div class="card-head">
+          <div>
+            <h2 id="registerTitle">Register</h2>
+            <p class="small muted">Each item needs an owner, a due date and evidence before it is closed.</p>
+          </div>
+          <button class="btn btn-accent btn-sm no-print" id="addItemBtn" type="button">+ Add item</button>
+        </div>
+
+        <form class="card no-print hidden" id="itemForm" style="box-shadow:none;background:var(--panel-soft);margin-bottom:12px" novalidate>
+          <h3 id="itemFormTitle" style="margin-bottom:12px">New item</h3>
+          <div class="form-grid" id="itemFields"></div>
+          <p class="small" id="itemError" style="color:var(--red);margin-top:10px" role="alert"></p>
+          <div class="btn-row" style="margin-top:12px">
+            <button class="btn btn-primary" type="submit">Save item</button>
+            <button class="btn" type="button" id="cancelItemBtn">Cancel</button>
+          </div>
+        </form>
+
+        <div class="toolbar">
+          <div class="field">
+            <label for="filterText" class="sr-only">Search</label>
+            <input id="filterText" type="search" placeholder="Search items">
+          </div>
+          <div class="field">
+            <label for="filterStatus" class="sr-only">Status</label>
+            <select id="filterStatus"><option value="">All statuses</option></select>
+          </div>
+          <div class="field">
+            <label for="filterRisk" class="sr-only">Risk</label>
+            <select id="filterRisk"><option value="">All risk levels</option></select>
+          </div>
+        </div>
+        <div class="items" id="items"></div>
+      </section>
+
+      <footer class="footer">
+        <p id="disclaimer"></p>
+        <p>Created by Taner Cetinkaya · Data is stored only in this browser · <span id="appVersion"></span></p>
+      </footer>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    /* =====================================================================
+       CONFIG — the only block most new tools need to change
+       ===================================================================== */
+    var CONFIG = {
+      name: "HSE Tool Template",
+      tagline: "Starter template for single-file HSE governance tools",
+      storageKey: "tc_hse_tool_template_v1",   // must be unique per tool
+      version: "1.0.0",
+      disclaimer: "Prototype for practical use and demonstration. It is not a certified management system and does not replace legal advice or authority requirements.",
+      details: [  // header fields for the record
+        { id: "title",    label: "Record title", type: "text", placeholder: "e.g. Monthly site review" },
+        { id: "company",  label: "Company / Business unit", type: "text", placeholder: "Company or business unit" },
+        { id: "site",     label: "Site / Area", type: "text", placeholder: "Workshop, warehouse, office" },
+        { id: "assessor", label: "Prepared by", type: "text", placeholder: "Name" },
+        { id: "date",     label: "Date", type: "date" },
+        { id: "scope",    label: "Scope / notes", type: "textarea", span: true, placeholder: "What this record covers" }
+      ],
+      item: [  // fields for each register item
+        { id: "title",    label: "Finding / action", type: "text", required: true, span: true },
+        { id: "owner",    label: "Owner", type: "text", required: true },
+        { id: "due",      label: "Due date", type: "date", required: true },
+        { id: "risk",     label: "Risk level", type: "select", options: ["High", "Medium", "Low"], required: true },
+        { id: "status",   label: "Status", type: "select", options: ["Open", "In progress", "Closed"], required: true },
+        { id: "evidence", label: "Evidence / verification", type: "textarea", span: true, placeholder: "What proves the action is complete?" }
+      ],
+      closedStatus: "Closed",
+      statusColour: { "Open": "amber", "In progress": "blue", "Closed": "green" },
+      riskColour: { "High": "red", "Medium": "amber", "Low": "green" }
+    };
+
+    /* ===== Helpers ===== */
+    var $ = function (id) { return document.getElementById(id); };
+    function esc(v) {
+      return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+    function today() {
+      var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+      return d.toISOString().slice(0, 10);
+    }
+    function fmtDate(iso) {
+      if (!iso) return "—";
+      var p = iso.split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : iso;
+    }
+    function slug(s) { return String(s || "export").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || "export"; }
+    var toastTimer;
+    function toast(msg) {
+      var t = $("toast"); t.textContent = msg; t.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200);
+    }
+    function download(name, content, type) {
+      var blob = new Blob([content], { type: type });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    }
+
+    /* ===== Storage ===== */
+    var Store = {
+      ok: (function () {
+        try { localStorage.setItem("__tc_test__", "1"); localStorage.removeItem("__tc_test__"); return true; }
+        catch (e) { return false; }
+      })(),
+      load: function (key) {
+        if (!this.ok) return null;
+        try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
+      },
+      save: function (key, value) {
+        if (!this.ok) return false;
+        try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+      },
+      remove: function (key) { try { localStorage.removeItem(key); } catch (e) {} }
+    };
+
+    /* ===== State ===== */
+    function blankState() {
+      var details = {};
+      CONFIG.details.forEach(function (f) { details[f.id] = f.type === "date" ? today() : ""; });
+      return { details: details, items: [], updatedAt: null };
+    }
+    function normalise(raw) {
+      var s = blankState();
+      if (!raw || typeof raw !== "object") return s;
+      if (raw.details && typeof raw.details === "object") {
+        CONFIG.details.forEach(function (f) { if (raw.details[f.id] != null) s.details[f.id] = String(raw.details[f.id]); });
+      }
+      if (Array.isArray(raw.items)) {
+        s.items = raw.items.filter(function (it) { return it && typeof it === "object"; }).map(function (it) {
+          var clean = { id: typeof it.id === "string" ? it.id : uid() };
+          CONFIG.item.forEach(function (f) { clean[f.id] = it[f.id] == null ? "" : String(it[f.id]); });
+          return clean;
+        });
+      }
+      s.updatedAt = raw.updatedAt || null;
+      return s;
+    }
+    var state = normalise(Store.load(CONFIG.storageKey));
+    var editingId = null;
+
+    var saveTimer;
+    function persist() {
+      state.updatedAt = new Date().toISOString();
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(function () {
+        var ok = Store.save(CONFIG.storageKey, state);
+        $("saveState").textContent = ok
+          ? "Saved on this device · " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          : "Not saved — browser storage unavailable";
+      }, 300);
+    }
+
+    /* ===== Theme ===== */
+    var THEME_KEY = "tc_hse_theme";
+    var modes = ["auto", "light", "dark"];
+    function applyTheme(mode) {
+      if (mode === "auto") document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", mode);
+      $("themeBtn").textContent = "Mode: " + mode.charAt(0).toUpperCase() + mode.slice(1);
+    }
+    var themeMode = (function () { try { return localStorage.getItem(THEME_KEY) || "auto"; } catch (e) { return "auto"; } })();
+    if (modes.indexOf(themeMode) < 0) themeMode = "auto";
+    applyTheme(themeMode);
+    $("themeBtn").addEventListener("click", function () {
+      themeMode = modes[(modes.indexOf(themeMode) + 1) % modes.length];
+      try { localStorage.setItem(THEME_KEY, themeMode); } catch (e) {}
+      applyTheme(themeMode);
+    });
+
+    /* ===== Field rendering ===== */
+    function fieldHtml(f, prefix, value) {
+      var id = prefix + f.id;
+      var req = f.required ? ' <span class="req" aria-hidden="true">*</span>' : "";
+      var attrs = ' id="' + id + '" data-field="' + f.id + '"' + (f.required ? " required" : "") +
+        (f.placeholder ? ' placeholder="' + esc(f.placeholder) + '"' : "");
+      var control;
+      if (f.type === "textarea") {
+        control = "<textarea" + attrs + ">" + esc(value) + "</textarea>";
+      } else if (f.type === "select") {
+        control = "<select" + attrs + '><option value="">Select…</option>' + f.options.map(function (o) {
+          return '<option value="' + esc(o) + '"' + (o === value ? " selected" : "") + ">" + esc(o) + "</option>";
+        }).join("") + "</select>";
+      } else {
+        control = '<input type="' + (f.type || "text") + '"' + attrs + ' value="' + esc(value) + '">';
+      }
+      return '<div class="field' + (f.span ? " span-all" : "") + '"><label for="' + id + '">' + esc(f.label) + req + "</label>" + control + "</div>";
+    }
+
+    function renderDetails() {
+      $("detailsForm").innerHTML = CONFIG.details.map(function (f) { return fieldHtml(f, "d_", state.details[f.id]); }).join("");
+    }
+    $("detailsForm").addEventListener("input", function (e) {
+      var k = e.target.getAttribute("data-field");
+      if (!k) return;
+      state.details[k] = e.target.value;
+      persist(); renderPrintHead();
+    });
+
+    /* ===== Register ===== */
+    function isOverdue(it) { return it.status !== CONFIG.closedStatus && it.due && it.due < today(); }
+
+    function renderSummary() {
+      var total = state.items.length;
+      var closed = state.items.filter(function (i) { return i.status === CONFIG.closedStatus; }).length;
+      var open = total - closed;
+      var overdue = state.items.filter(isOverdue).length;
+      var high = state.items.filter(function (i) { return i.risk === "High" && i.status !== CONFIG.closedStatus; }).length;
+      var rate = total ? Math.round(closed / total * 100) : 0;
+      $("mTotal").textContent = total; $("mOpen").textContent = open;
+      $("mOverdue").textContent = overdue; $("mHigh").textContent = high;
+      $("closureRate").textContent = rate + "%";
+      $("closureBar").style.width = rate + "%";
+    }
+
+    function renderItems() {
+      var q = $("filterText").value.trim().toLowerCase();
+      var fs = $("filterStatus").value, fr = $("filterRisk").value;
+      var list = state.items.filter(function (it) {
+        if (fs && it.status !== fs) return false;
+        if (fr && it.risk !== fr) return false;
+        if (q && CONFIG.item.map(function (f) { return it[f.id]; }).join(" ").toLowerCase().indexOf(q) < 0) return false;
+        return true;
+      });
+      if (!state.items.length) {
+        $("items").innerHTML = '<div class="empty">No items yet. Use <b>+ Add item</b> to record the first finding or action.</div>';
+      } else if (!list.length) {
+        $("items").innerHTML = '<div class="empty">No items match the current filters.</div>';
+      } else {
+        $("items").innerHTML = list.map(function (it) {
+          var od = isOverdue(it);
+          return '<article class="item risk-' + esc(it.risk) + '">' +
+            '<div class="item-top"><div class="item-title">' + esc(it.title) + "</div>" +
+            '<div class="item-actions"><button class="btn btn-sm" type="button" data-edit="' + esc(it.id) + '">Edit</button>' +
+            '<button class="btn btn-sm btn-danger" type="button" data-del="' + esc(it.id) + '">Delete</button></div></div>' +
+            '<div class="btn-row">' +
+              '<span class="chip chip-' + (CONFIG.statusColour[it.status] || "grey") + '">' + esc(it.status || "No status") + "</span>" +
+              '<span class="chip chip-' + (CONFIG.riskColour[it.risk] || "grey") + '">' + esc(it.risk || "No risk") + " risk</span>" +
+              (od ? '<span class="chip chip-red">Overdue</span>' : "") +
+            "</div>" +
+            '<div class="item-meta"><span>Owner: <b>' + esc(it.owner || "—") + "</b></span><span>Due: <b>" + esc(fmtDate(it.due)) + "</b></span></div>" +
+            (it.evidence ? '<div class="item-note">' + esc(it.evidence) + "</div>" : "") +
+            "</article>";
+        }).join("");
+      }
+      renderSummary();
+    }
+
+    function fillFilters() {
+      var st = CONFIG.item.filter(function (f) { return f.id === "status"; })[0];
+      var rk = CONFIG.item.filter(function (f) { return f.id === "risk"; })[0];
+      if (st) st.options.forEach(function (o) { $("filterStatus").insertAdjacentHTML("beforeend", '<option value="' + esc(o) + '">' + esc(o) + "</option>"); });
+      if (rk) rk.options.forEach(function (o) { $("filterRisk").insertAdjacentHTML("beforeend", '<option value="' + esc(o) + '">' + esc(o) + "</option>"); });
+    }
+    ["filterText", "filterStatus", "filterRisk"].forEach(function (id) { $(id).addEventListener("input", renderItems); });
+
+    function openItemForm(item) {
+      editingId = item ? item.id : null;
+      $("itemFormTitle").textContent = item ? "Edit item" : "New item";
+      $("itemFields").innerHTML = CONFIG.item.map(function (f) {
+        var v = item ? item[f.id] : (f.id === "status" ? "Open" : "");
+        return fieldHtml(f, "i_", v);
+      }).join("");
+      $("itemError").textContent = "";
+      $("itemForm").classList.remove("hidden");
+      var first = $("itemFields").querySelector("input,select,textarea");
+      if (first) first.focus();
+    }
+    function closeItemForm() { editingId = null; $("itemForm").classList.add("hidden"); }
+
+    $("addItemBtn").addEventListener("click", function () { openItemForm(null); });
+    $("cancelItemBtn").addEventListener("click", closeItemForm);
+    $("itemForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var data = {}, missing = [];
+      CONFIG.item.forEach(function (f) {
+        var v = ($("i_" + f.id).value || "").trim();
+        data[f.id] = v;
+        if (f.required && !v) missing.push(f.label);
+      });
+      if (data.status === CONFIG.closedStatus && !data.evidence) missing.push("Evidence (required to close an item)");
+      if (missing.length) { $("itemError").textContent = "Please complete: " + missing.join(", ") + "."; return; }
+      var wasEditing = !!editingId;
+      if (editingId) {
+        var idx = state.items.findIndex(function (i) { return i.id === editingId; });
+        if (idx > -1) { data.id = editingId; state.items[idx] = data; }
+      } else {
+        data.id = uid(); state.items.unshift(data);
+      }
+      closeItemForm(); persist(); renderItems();
+      toast(wasEditing ? "Item updated" : "Item saved");
+    });
+    $("items").addEventListener("click", function (e) {
+      var ed = e.target.getAttribute("data-edit"), del = e.target.getAttribute("data-del");
+      if (ed) { openItemForm(state.items.filter(function (i) { return i.id === ed; })[0]); $("itemForm").scrollIntoView({ behavior: "smooth", block: "start" }); }
+      if (del && confirm("Delete this item? This cannot be undone.")) {
+        state.items = state.items.filter(function (i) { return i.id !== del; });
+        persist(); renderItems(); toast("Item deleted");
+      }
+    });
+
+    /* ===== Export / import / print / reset ===== */
+    function fileBase() { return slug(state.details.title || CONFIG.name) + "-" + today(); }
+
+    $("exportJsonBtn").addEventListener("click", function () {
+      var payload = { app: CONFIG.name, storageKey: CONFIG.storageKey, version: CONFIG.version, exportedAt: new Date().toISOString(), data: state };
+      download(fileBase() + ".json", JSON.stringify(payload, null, 2), "application/json");
+      toast("JSON exported");
+    });
+
+    $("importJsonBtn").addEventListener("click", function () { $("importFile").click(); });
+    $("importFile").addEventListener("change", function (e) {
+      var file = e.target.files[0]; e.target.value = "";
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        try {
+          var parsed = JSON.parse(reader.result);
+          var incoming = parsed && parsed.data ? parsed.data : parsed;
+          if (!incoming || (!incoming.details && !Array.isArray(incoming.items))) throw new Error("format");
+          if (state.items.length && !confirm("Importing will replace the current data on this device. Continue?")) return;
+          state = normalise(incoming); persist(); renderAll(); toast("Data imported");
+        } catch (err) { toast("This file is not a valid export from this tool"); }
+      };
+      reader.readAsText(file);
+    });
+
+    function csvCell(v) {
+      var s = String(v == null ? "" : v);
+      if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;           // block spreadsheet formula injection
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    $("exportCsvBtn").addEventListener("click", function () {
+      if (!state.items.length) { toast("Nothing to export yet"); return; }
+      var head = CONFIG.details.filter(function (f) { return f.type !== "textarea"; });
+      var cols = head.map(function (f) { return f.label; }).concat(CONFIG.item.map(function (f) { return f.label; }), ["Overdue"]);
+      var rows = state.items.map(function (it) {
+        return head.map(function (f) { return state.details[f.id]; })
+          .concat(CONFIG.item.map(function (f) { return it[f.id]; }), [isOverdue(it) ? "Yes" : "No"]);
+      });
+      var csv = "﻿" + [cols].concat(rows).map(function (r) { return r.map(csvCell).join(","); }).join("\r\n");
+      download(fileBase() + ".csv", csv, "text/csv;charset=utf-8");
+      toast("CSV exported");
+    });
+
+    function renderPrintHead() {
+      $("printTitle").textContent = state.details.title || CONFIG.name;
+      var bits = [CONFIG.name, state.details.company, state.details.site, state.details.date ? fmtDate(state.details.date) : "", state.details.assessor ? "Prepared by " + state.details.assessor : ""]
+        .filter(Boolean);
+      $("printMeta").textContent = bits.join(" · ");
+      $("printScope").textContent = state.details.scope ? "Scope: " + state.details.scope : "";
+      $("printSummary").textContent = "";
+      [["Items closed", "closureRate"], ["Total", "mTotal"], ["Open", "mOpen"], ["Overdue", "mOverdue"], ["High risk open", "mHigh"]]
+        .forEach(function (m) {
+          var s = document.createElement("span");
+          s.innerHTML = esc(m[0]) + ": <b>" + esc($(m[1]).textContent) + "</b>";
+          $("printSummary").appendChild(s);
+        });
+    }
+    $("printBtn").addEventListener("click", function () { closeItemForm(); renderPrintHead(); window.print(); });
+
+    $("resetBtn").addEventListener("click", function () {
+      if (!confirm("Clear all data for this tool on this device? Export JSON first if you need a copy.")) return;
+      Store.remove(CONFIG.storageKey);
+      state = blankState(); closeItemForm(); renderAll();
+      $("saveState").textContent = "Cleared"; toast("All data cleared");
+    });
+    $("newBtn").addEventListener("click", function () {
+      if ((state.items.length || state.details.title) && !confirm("Start a new record? The current data will be replaced. Export JSON first if you need a copy.")) return;
+      state = blankState(); persist(); closeItemForm(); renderAll(); toast("New record started");
+    });
+
+    /* ===== Init ===== */
+    function renderAll() { renderDetails(); renderItems(); renderPrintHead(); }
+    document.title = CONFIG.name + " by Taner Cetinkaya";
+    $("toolName").textContent = CONFIG.name;
+    $("toolTagline").textContent = CONFIG.tagline;
+    $("disclaimer").textContent = CONFIG.disclaimer;
+    $("appVersion").textContent = "v" + CONFIG.version;
+    if (!Store.ok) $("storageWarning").classList.remove("hidden");
+    if (state.updatedAt) $("saveState").textContent = "Loaded from this device";
+    fillFilters();
+    renderAll();
+  })();
+  </script>
+</body>
+</html>
